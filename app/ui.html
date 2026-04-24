@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AI Catalyst Studio - Agentic AI</title>
+
+    <!-- App / phone icon support -->
+    <link rel="icon" href="/static/icon.png">
+    <link rel="apple-touch-icon" href="/static/icon.png">
+    <meta name="apple-mobile-web-app-title" content="AI Catalyst">
+    <meta name="application-name" content="AI Catalyst">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#0f172a">
+
+    <style>
+        body {
+            font-family: "Segoe UI", Arial, sans-serif;
+            margin: 0;
+            background: #f4f6f9;
+            color: #0f172a;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #0f172a, #1e3a8a);
+            color: white;
+            padding: 18px 20px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .logo {
+            height: 46px;
+            width: 46px;
+            object-fit: contain;
+            border-radius: 10px;
+            background: rgba(255,255,255,0.08);
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 22px;
+            line-height: 1.2;
+        }
+
+        .subtitle {
+            margin: 4px 0 0 0;
+            font-size: 13px;
+            color: #dbeafe;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 28px auto;
+            padding: 10px;
+        }
+
+        .intro {
+            margin: 0 0 12px 0;
+            color: #475569;
+        }
+
+        textarea {
+            width: 100%;
+            height: 95px;
+            padding: 12px;
+            font-size: 15px;
+            border-radius: 10px;
+            border: 1px solid #cbd5e1;
+            box-sizing: border-box;
+            resize: vertical;
+            outline: none;
+        }
+
+        textarea:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37,99,235,0.12);
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 10px 20px;
+            font-size: 15px;
+            border: none;
+            border-radius: 8px;
+            background: #2563eb;
+            color: white;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        button:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+        }
+
+        .clear-btn {
+            background: #334155;
+        }
+
+        .clear-btn:hover {
+            background: #1e293b;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 18px;
+            margin-top: 18px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+
+        .card h2 {
+            margin-top: 0;
+            font-size: 18px;
+        }
+
+        .planner { border-left: 5px solid #6366f1; }
+        .reviewer { border-left: 5px solid #22c55e; }
+        .answer { border-left: 5px solid #f59e0b; }
+        .sources { border-left: 5px solid #ef4444; }
+
+        pre {
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            font-size: 13px;
+            background: #f9fafb;
+            padding: 10px;
+            border-radius: 8px;
+            overflow-x: auto;
+        }
+
+        #answerBox {
+            font-size: 15px;
+            line-height: 1.55;
+            background: #fffbeb;
+        }
+
+        ul {
+            padding-left: 18px;
+        }
+
+        li {
+            margin-bottom: 10px;
+        }
+
+        a {
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #64748b;
+            font-size: 12px;
+        }
+
+        .loading-wrap {
+            display: none;
+            align-items: center;
+            gap: 12px;
+            margin-top: 16px;
+            padding: 12px 14px;
+            background: #eef2ff;
+            border: 1px solid #c7d2fe;
+            border-radius: 10px;
+            color: #1e3a8a;
+        }
+
+        .spinner {
+            width: 18px;
+            height: 18px;
+            border: 3px solid #cbd5e1;
+            border-top: 3px solid #2563eb;
+            border-radius: 50%;
+            animation: spin 0.9s linear infinite;
+            flex: 0 0 auto;
+        }
+
+        .status-text {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .running-tape {
+            display: inline-block;
+            min-width: 260px;
+        }
+
+        .hint {
+            color: #64748b;
+            font-size: 13px;
+            margin-top: 8px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 700px) {
+            .header {
+                padding: 14px;
+            }
+
+            .header h1 {
+                font-size: 18px;
+            }
+
+            .subtitle {
+                font-size: 12px;
+            }
+
+            .container {
+                margin: 14px auto;
+                padding: 10px;
+            }
+
+            textarea {
+                height: 120px;
+                font-size: 16px;
+            }
+
+            button {
+                width: 100%;
+            }
+
+            .actions {
+                display: block;
+            }
+
+            .clear-btn {
+                margin-top: 8px;
+            }
+
+            .card {
+                padding: 14px;
+            }
+
+            .running-tape {
+                min-width: 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="header">
+        <img src="/static/logo.png" class="logo" onerror="this.style.display='none'">
+        <div>
+            <h1>AI Catalyst Studio — Agentic AI</h1>
+            <p class="subtitle">Grounded web research, reasoning, and answer synthesis</p>
+        </div>
+    </div>
+
+    <div class="container">
+        <p class="intro">Ask a question. The system will analyse, retrieve evidence, reason, and respond.</p>
+
+        <textarea id="questionBox">What is the average height of Indian South African men?</textarea>
+
+        <div class="actions">
+            <button id="askBtn" onclick="askQuestion()">Ask</button>
+            <button class="clear-btn" onclick="clearOutput()">Clear</button>
+        </div>
+
+        <p class="hint">Tip: You can ask follow-up questions like “explain that further” or “summarise public views of this”.</p>
+
+        <div id="loadingWrap" class="loading-wrap">
+            <div class="spinner"></div>
+            <div class="status-text">
+                <span id="runningTape" class="running-tape">Thinking...</span>
+            </div>
+        </div>
+
+        <div class="card answer">
+            <h2>Answer</h2>
+            <pre id="answerBox"></pre>
+        </div>
+
+        <div class="card planner">
+            <h2>Planner Output</h2>
+            <pre id="planBox"></pre>
+        </div>
+
+        <div class="card reviewer">
+            <h2>Reviewer Output</h2>
+            <pre id="reviewBox"></pre>
+        </div>
+
+        <div class="card">
+            <h2>Retrieved Titles</h2>
+            <ul id="titlesBox"></ul>
+        </div>
+
+        <div class="card sources">
+            <h2>Sources</h2>
+            <ul id="sourcesBox"></ul>
+        </div>
+
+        <div class="footer">
+            AI Catalyst Studio © 2026
+        </div>
+    </div>
+
+<script>
+let statusInterval = null;
+
+function startLoading() {
+    document.getElementById("askBtn").disabled = true;
+    document.getElementById("loadingWrap").style.display = "flex";
+    document.getElementById("answerBox").textContent = "Thinking...";
+    document.getElementById("planBox").textContent = "";
+    document.getElementById("reviewBox").textContent = "";
+    document.getElementById("titlesBox").innerHTML = "";
+    document.getElementById("sourcesBox").innerHTML = "";
+
+    const phases = [
+        "Analyzing question...",
+        "Resolving context...",
+        "Generating search queries...",
+        "Retrieving evidence...",
+        "Ranking sources...",
+        "Composing answer..."
+    ];
+
+    let i = 0;
+    document.getElementById("runningTape").textContent = phases[i];
+
+    statusInterval = setInterval(() => {
+        i = (i + 1) % phases.length;
+        document.getElementById("runningTape").textContent = phases[i];
+    }, 1200);
+}
+
+function stopLoading() {
+    document.getElementById("askBtn").disabled = false;
+    document.getElementById("loadingWrap").style.display = "none";
+
+    if (statusInterval) {
+        clearInterval(statusInterval);
+        statusInterval = null;
+    }
+}
+
+function clearOutput() {
+    document.getElementById("answerBox").textContent = "";
+    document.getElementById("planBox").textContent = "";
+    document.getElementById("reviewBox").textContent = "";
+    document.getElementById("titlesBox").innerHTML = "";
+    document.getElementById("sourcesBox").innerHTML = "";
+}
+
+async function askQuestion() {
+    const question = document.getElementById("questionBox").value.trim();
+    if (!question) return;
+
+    startLoading();
+
+    try {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 90000);
+
+        const response = await fetch("/ask", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ question }),
+            signal: controller.signal
+        });
+
+        clearTimeout(timeoutId);
+
+        if (!response.ok) {
+            const errorText = await response.text();
+            throw new Error(errorText || "Request failed");
+        }
+
+        const data = await response.json();
+
+        document.getElementById("planBox").textContent = JSON.stringify(data.plan, null, 2);
+        document.getElementById("reviewBox").textContent = JSON.stringify(data.review, null, 2);
+        document.getElementById("answerBox").textContent = data.answer || "No answer returned.";
+
+        const titlesBox = document.getElementById("titlesBox");
+        titlesBox.innerHTML = "";
+
+        (data.retrieved_titles || []).forEach(title => {
+            const li = document.createElement("li");
+            li.textContent = title;
+            titlesBox.appendChild(li);
+        });
+
+        const sourcesBox = document.getElementById("sourcesBox");
+        sourcesBox.innerHTML = "";
+
+        (data.sources || []).forEach(src => {
+            const li = document.createElement("li");
+            const safeTitle = src.title || "Source";
+            const safeUrl = src.url || "#";
+            const safeSnippet = src.snippet || "";
+
+            li.innerHTML = `<a href="${safeUrl}" target="_blank" rel="noopener noreferrer">${safeTitle}</a><br>${safeSnippet}`;
+            sourcesBox.appendChild(li);
+        });
+
+    } catch (error) {
+        if (error.name === "AbortError") {
+            document.getElementById("answerBox").textContent =
+                "The request is taking too long. This may mean retrieval or answer composition is slow. Please try again or simplify the question.";
+        } else {
+            document.getElementById("answerBox").textContent =
+                "An error occurred while generating the answer. Check the server logs for details.";
+        }
+    } finally {
+        stopLoading();
+    }
+}
+</script>
+
+</body>
+</html>
